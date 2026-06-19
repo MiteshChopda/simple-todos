@@ -1,0 +1,149 @@
+<html>
+<head>
+    <title> Todo App </title>
+    <style>
+        body {
+            background-color: #212121;
+            display: flex;
+            justify-content: center;
+        }
+        .root {
+            <!-- background-color: cyan; -->
+            text: white;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            max-width: 500px;
+            margin: auto;
+
+            & form input{
+                padding: 5px ;
+            }
+            & .todos {
+                padding: 8px;
+            }
+            & dialog {
+                background-color: #858072;
+                & div {
+                    display: flex;
+                    justify-content: space-around;
+                }
+                & #yes_delete_it {
+                    text: bold;
+                    color: #BB0000;
+                }
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="root">
+        <form >
+            <input id="todo_input" type="text" placeholder='Enter a todo' autofocus> 
+            <input type="button" value='Add' onclick="addTodo()"> 
+        </form>
+        <ul class='todos'></ul>
+
+        <!-- <button command="show-modal" commandfor="my-dialog">Open dialog</button> -->
+        <dialog id="my-dialog">
+            <p>Do you want to delete the task</p>
+            <div>
+                <button commandfor="my-dialog" command="close">Close</button>
+                <button id="yes_delete_it"> YES </button>
+            </div>
+        </dialog>
+    </div>
+
+<script>
+
+
+    function renderTodos(todos, lastOnly=false){
+        let todoContainer = document.querySelector(".todos"); // get the `ul`
+        let li = document.createElement("li") // creat `li` element
+
+        if (lastOnly){
+
+            li.innerText = todos.at(-1); //add todo to li value
+            todoContainer.appendChild(li);
+            return;
+
+        }
+
+        todos.forEach((todo) => {
+
+            let li = document.createElement("li") // creat `li` element
+            li.innerText = '';
+            li.innerText = todo; //add todo to li value
+            todoContainer.appendChild(li);
+               
+        })
+    }
+
+    const todos = JSON.parse(localStorage.getItem("todos")) || []
+    renderTodos(todos,false);
+
+
+    let form = document.querySelector("form")
+    form.addEventListener('submit', (e) => { 
+        e.preventDefault();   
+        addTodo();
+    });
+
+    function addTodo()
+    {
+        let input = document.querySelector("#todo_input");
+        if (!input.value) return;
+
+        const todos = JSON.parse(localStorage.getItem("todos")) || []
+
+        todos.push(input.value);
+        renderTodos(todos,true);
+
+        input.value='';
+        input.focus();
+        localStorage.setItem("todos", JSON.stringify(todos))
+    }
+
+
+
+    // when clicked on a todo it will remove itself
+    function removeElementById(id){
+        let el = document.querySelector(id)
+        let todos = JSON.parse(localStorage.getItem("todos")) || []
+        todos = todos.filter(t => t !== el.innerText);
+        console.log(todos)
+        el.remove()
+        dialogForDeletion.close();
+        localStorage.setItem("todos", JSON.stringify(todos))
+    }
+    
+    /* 
+    * LISTENERS AHEAD
+    */
+    const ul = document.querySelector(".todos");
+    const dialogForDeletion = document.querySelector("#my-dialog")
+    const yes_delete_it_btn = document.querySelector('#yes_delete_it');
+
+    // when clicked on a todo, this listener will open the dialog
+    ul.addEventListener("click", (e) => {
+        if (e.target.tagName === "LI") {
+            console.log("Clicked:", e.target.textContent);
+            dialogParagraph = dialogForDeletion.querySelector('p')
+            dialogParagraph.innerText = "Do you want to delete the task"
+            dialogParagraph.innerText += ' `' + e.target.innerText + '`'
+            dialogForDeletion.showModal();
+            // for deletion purpose we give cuurent element a ID;
+            e.target.id = "abcd";
+            yes_delete_it.setAttribute('todoid',e.target.id)
+        }
+    });
+
+    // when clicked yes for deletion, it will trigger 
+    yes_delete_it_btn.addEventListener("click", (e)=>{
+        removeElementById('#abcd');
+    });
+</script>
+</body>
+
+</html>
